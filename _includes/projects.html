@@ -1,0 +1,47 @@
+{% assign projects = site.projects | sort: "order" %}
+<div class="pk-section-title pk-project-header">
+  <button type="button" class="pk-project-back" aria-label="Back to projects" title="Back to projects" hidden><span aria-hidden="true">←</span></button>
+  <h2 id="pk-project-heading" tabindex="-1">{{ tab[1] | escape }}</h2>
+  {% for project in projects %}
+    <span class="pk-project-title-measure" aria-hidden="true">{{ project.title | escape }}</span>
+  {% endfor %}
+</div>
+
+<div class="pk-section-body">
+  <div id="pk-project-list">
+    <div class="pk-project-grid">
+      {% for project in projects %}
+        <article class="pk-project">
+          <button type="button" class="pk-project-name" aria-controls="pk-project-{{ forloop.index }}">{{ project.title | escape }}</button>
+          <div class="pk-project-description">{{ project.goal | markdownify }}</div>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+
+  {% for project in projects %}
+    <section id="pk-project-{{ forloop.index }}" class="pk-project-detail" aria-labelledby="pk-project-heading" hidden>
+      <div class="pk-project-facts">
+        <section>
+          <h3>Project Description</h3>
+          {% if project.company %}
+            <p class="pk-project-company">{{ project.company | escape }}</p>
+          {% endif %}
+          {{ project.goal | markdownify }}
+        </section>
+        <section>
+          <h3>Use Case</h3>
+          {{ project.use_case | markdownify }}
+        </section>
+        <section>
+          <h3>My Contribution</h3>
+          {{ project.contribution | markdownify }}
+        </section>
+      </div>
+      <div class="pk-architecture">
+        <h3>Architecture</h3>
+        <div class="pk-architecture-diagram">{{ project.content | markdownify }}</div>
+      </div>
+    </section>
+  {% endfor %}
+</div>

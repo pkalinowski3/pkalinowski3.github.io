@@ -1,0 +1,4 @@
+collections_dir: assets/sections
+collections:
+  projects:
+    output: false

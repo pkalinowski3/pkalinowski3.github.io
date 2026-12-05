@@ -1,0 +1,8 @@
+# Jekyll build output and cache
+/_site/
+/.jekyll-cache/
+/.jekyll-metadata
+
+# Operating system metadata
+.DS_Store
+Thumbs.db

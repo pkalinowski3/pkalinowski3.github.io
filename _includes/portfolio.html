@@ -1,0 +1,77 @@
+{% capture interests %}{% include_relative assets/sections/interests.md %}{% endcapture %}
+{% assign interests = interests | strip %}
+{% assign tab_items = "about:About Me,experience:Experience,education:Education,projects:Projects,skills:Skills" %}
+{% if interests != empty %}
+  {% assign tab_items = tab_items | append: ",interests:Interests" %}
+{% endif %}
+{% assign tab_items = tab_items | split: "," %}
+{% assign first_tab = tab_items[0] | split: ":" | last %}
+{% capture profile %}{% include_relative assets/sections/profile.md %}{% endcapture %}
+{% assign portrait = site.static_files | where: "path", "/assets/images/profile.jpg" | first %}
+
+<main id="pk-compact-portfolio" aria-labelledby="pk-portfolio-name">
+  <header class="pk-navigation">
+    <div class="pk-header">
+      <div class="pk-profile">
+        {% if portrait %}
+          <img class="pk-portrait" src="{{ portrait.path | relative_url }}" width="96" height="96" alt="">
+        {% else %}
+          <span class="pk-portrait" aria-hidden="true">PK</span>
+        {% endif %}
+        <div class="pk-identity">
+          {{ profile | markdownify }}
+        </div>
+      </div>
+      <nav class="pk-contact" aria-label="Portfolio links and controls">
+        <a href="https://www.linkedin.com/in/pkalinowski33/" target="_blank" rel="noopener noreferrer">
+          <img class="pk-linkedin-icon" src="{{ '/assets/images/linkedin-in.png' | relative_url }}" alt="LinkedIn" width="24" height="24">
+        </a>
+        <a href="https://github.com/pkalinowski3" target="_blank" rel="noopener noreferrer">
+          <img src="{{ '/assets/images/github-mark.svg' | relative_url }}" alt="GitHub" width="24" height="24">
+        </a>
+        <button type="button" class="pk-menu-toggle" aria-controls="pk-tabs" aria-expanded="false" aria-label="Sections: {{ first_tab }}">
+          <span class="pk-menu-icon" aria-hidden="true"></span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="pk-tabs" id="pk-tabs" role="tablist" aria-label="Portfolio sections">
+      {% for item in tab_items %}
+        {% assign tab = item | split: ":" %}
+        <button type="button" role="tab" id="pk-tab-{{ tab[0] }}" aria-controls="pk-{{ tab[0] }}" aria-selected="{{ forloop.first }}">{{ tab[1] }}</button>
+      {% endfor %}
+    </div>
+  </header>
+
+  {% for item in tab_items %}
+    {% assign tab = item | split: ":" %}
+    {% assign tab_id = tab[0] %}
+    <section class="pk-tab-content" id="pk-{{ tab_id }}" role="tabpanel" aria-labelledby="pk-tab-{{ tab_id }}"{% unless forloop.first %} hidden{% endunless %}>
+      {% unless tab_id == "education" or tab_id == "projects" %}
+        <h2 class="pk-section-title">{{ tab[1] | escape }}</h2>
+      {% endunless %}
+      {% case tab_id %}
+        {% when "projects" %}
+          {% include projects.html %}
+        {% else %}
+          {% assign section_path = "assets/sections/" | append: tab_id | append: ".md" %}
+          {% capture section_markdown %}{% include_relative {{ section_path }} %}{% endcapture %}
+          {% case tab_id %}
+            {% when "about" %}{% assign section_class = "pk-profile-copy" %}
+            {% when "experience" %}{% assign section_class = "pk-timeline" %}
+            {% when "education" %}{% assign section_class = "pk-records" %}
+            {% else %}{% assign section_class = "pk-topics" %}
+          {% endcase %}
+          <div class="{% unless tab_id == 'education' %}pk-section-body {% endunless %}{{ section_class }}">
+            {{ section_markdown | markdownify }}
+          </div>
+      {% endcase %}
+    </section>
+  {% endfor %}
+
+  <nav class="pk-pager" aria-label="Previous and next sections">
+    <button type="button" data-tab-step="-1" hidden></button>
+    {% assign next_tab = tab_items[1] | split: ":" | last %}
+    <button type="button" data-tab-step="1">{{ next_tab }} →</button>
+  </nav>
+</main>
